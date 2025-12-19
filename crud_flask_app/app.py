@@ -6,7 +6,29 @@ app = Flask(__name__)
 CORS(app)
 
 # In-memory data store
-items = []
+items = [
+    {
+        'id': 1,
+        'name': 'Laptop',
+        'description': 'A high-performance laptop',
+        'price': 1200.00,
+        'created_at': datetime.now().isoformat()
+    },
+    {
+        'id': 2,
+        'name': 'Smartphone',
+        'description': 'A latest model smartphone',
+        'price': 800.00,
+        'created_at': datetime.now().isoformat()
+    },
+    {
+        'id': 3,
+        'name': 'Headphones',
+        'description': 'Noise-cancelling headphones',
+        'price': 150.00,
+        'created_at': datetime.now().isoformat()
+    }
+]
 
 # Create
 @app.route('/items', methods=['POST'])

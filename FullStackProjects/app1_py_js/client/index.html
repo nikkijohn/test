@@ -5,9 +5,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
+    <style>
+        #updateItemBtn {
+            display: none;
+        }
+    </style>
 </head>
 
 <body>
+
+    <form>
+        <label for="">Name : </label>
+        <input type="text" name="" id="itemName"> <br>
+        <label for="">Price : </label>
+        <input type="text" name="" id="itemPrice"> <br>
+        <label for="">Description : </label>
+        <input type="text" name="" id="itemDescription"> <br>
+        <label for="">Created </label>
+        <input type="datetime-local" name="" id="created"> <br>
+        <button type="button" onclick="addItem()" id="addItemBtn">Add Item</button>
+        <button type="button" onclick="updateItem()" id="updateItemBtn">Update Item</button>
+    </form>
+    <br><br>
+
     <button onclick="getItemsFromServer()">Get Items</button>
     <table border="1">
         <thead>
@@ -25,7 +45,7 @@
     </table>
     <script>
         var allItems = [];
-
+        var editIndex = null;
         function getItemsFromServer() {
             // TO Do Any Server Communication , we use AJAX 
             // Asynchronous Javscript And XML
@@ -35,8 +55,9 @@
             getData.onreadystatechange = function () {
                 if (getData.readyState == 4 && getData.status == 200) {
                     allItems = JSON.parse(getData.response);
-                    console.log(allItems)
-                    displayItems(allItems)
+                    console.log(allItems);
+                    displayItems(allItems);
+
                 }
             }
             getData.open("GET", "http://127.0.0.1:5001/items");
@@ -56,14 +77,14 @@
 
                 var editTd = document.createElement("td");
                 var editButton = document.createElement("button");
-                editButton.innerHTML = "Edit User";
-                editButton.setAttribute("onclick", "handleEditUser(" + i + ")")
+                editButton.innerHTML = "Edit Item";
+                editButton.setAttribute("onclick", "handleEditItem(" + i + ")")
                 editTd.appendChild(editButton)
                 myTr.appendChild(editTd)
 
                 var deleteTd = document.createElement("td");
                 var deleteButton = document.createElement("button");
-                deleteButton.innerHTML = "Delete User";
+                deleteButton.innerHTML = "Delete Item";
                 deleteButton.setAttribute("onclick", "handleDeleteUser(" + i + ")")
                 deleteTd.appendChild(deleteButton)
                 myTr.appendChild(deleteTd);
@@ -80,10 +101,71 @@
                     getItemsFromServer()
                 }
             }
-            getData.open("DELETE", "http://127.0.0.1:5001/items/"+allItems[i].id);
+            getData.open("DELETE", "http://127.0.0.1:5001/items/" + allItems[i].id);
             getData.send()
         }
         getItemsFromServer()
+
+        function addItem() {
+            var item = {
+                'id': allItems.length + 1,
+                'name': document.getElementById("itemName").value,
+                'description': document.getElementById("itemDescription").value,
+                'price': document.getElementById("itemPrice").value,
+                'created_at': new Date(document.getElementById("created").value).toISOString()
+            }
+
+            var postData = new XMLHttpRequest();
+            postData.onreadystatechange = function () {
+                if (postData.readyState == 4 && postData.status == 201) {
+                    getItemsFromServer();
+                    clearForm();
+                }
+            }
+            postData.open("POST", "http://127.0.0.1:5001/items");
+            postData.setRequestHeader('Content-Type', 'application/json');
+            postData.send(JSON.stringify(item))
+        }
+        function clearForm() {
+            document.getElementById("itemName").value = "";
+            document.getElementById("itemDescription").value = "";
+            document.getElementById("itemPrice").value = "";
+            document.getElementById("created").value = "";
+        }
+        function handleEditItem(i) {
+            editIndex = i;
+            document.getElementById("itemName").value = allItems[i].name;
+            document.getElementById("itemDescription").value = allItems[i].description;
+            document.getElementById("itemPrice").value = allItems[i].price;
+            var date = new Date(allItems[i].created_at);
+            var formatted = date.toISOString().slice(0, 16); // 'YYYY-MM-DDTHH:mm'
+            document.getElementById("created").value = formatted;
+
+            document.getElementById("addItemBtn").style.display = "none";
+            document.getElementById("updateItemBtn").style.display = "block";
+
+        }
+        function updateItem() {
+            var item = allItems[editIndex]
+            item.name = document.getElementById("itemName").value;
+            item.description = document.getElementById("itemDescription").value;
+            item.price = document.getElementById("itemPrice").value;
+            item.created_at = document.getElementById("created").value;
+
+            var postData = new XMLHttpRequest();
+            postData.onreadystatechange = function () {
+                if (postData.readyState == 4 && postData.status == 200) {
+                    getItemsFromServer();
+                    clearForm();
+                    document.getElementById("addItemBtn").style.display = "block";
+                    document.getElementById("updateItemBtn").style.display = "none";
+                }
+            }
+            postData.open("PUT", "http://127.0.0.1:5001/items/" + item.id);
+            postData.setRequestHeader('Content-Type', 'application/json');
+            postData.send(JSON.stringify(item))
+
+        }
     </script>
 </body>
 
